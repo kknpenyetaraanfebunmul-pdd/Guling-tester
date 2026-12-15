@@ -4,7 +4,7 @@ const key = 'desa-theme';
 export function getInitialTheme(): Theme {
   const saved = localStorage.getItem(key);
   if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 }
 
 export function setTheme(theme: Theme): void {
