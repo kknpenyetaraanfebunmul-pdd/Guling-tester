@@ -51,8 +51,8 @@ export default function Transparansi() {
           <div className="doc-list">
             {ppidDocs.map((doc) => {
               const isOpen = previewId === doc.id;
-              const previewUrl = toPreviewUrl(doc.url);
-              const downloadUrl = toDownloadUrl(doc.url);
+              const previewUrl = toPreviewUrl(doc.url || doc.size);
+              const downloadUrl = toDownloadUrl(doc.url || doc.size);
               return (
                 <div key={doc.id} className="doc-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
