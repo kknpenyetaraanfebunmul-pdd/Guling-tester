@@ -111,7 +111,6 @@ export const getBeritaPage = () => getAdminSettings('halaman-berita', beritaDefa
 export const getPpidPage = () => getAdminSettings('halaman-ppid', ppidDefaults);
 export const getSkmouPage = () => getAdminSettings('halaman-skmou', skmouDefaults);
 export const getUmkmPage = () => getAdminSettings('halaman-umkm', umkmDefaults);
-export const getKontak = () => getAdminSettings('pengaturan', kontakDefaults);
 
 export const webDefaults = {
   brandName: 'Portal Ekonomi Gunung Lingai',
