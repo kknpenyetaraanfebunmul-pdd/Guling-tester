@@ -42,8 +42,8 @@ export default function SkMou() {
 
   const renderDocRow = (doc: SkDoc, isMou = false) => {
     const isOpen = previewId === doc.id;
-    const previewUrl = toPreviewUrl(doc.url);
-    const downloadUrl = toDownloadUrl(doc.url);
+    const previewUrl = toPreviewUrl(doc.url || doc.size);
+    const downloadUrl = toDownloadUrl(doc.url || doc.size);
     return (
       <div key={doc.id} className="doc-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
