@@ -1,268 +1,204 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, ChevronRight, FileCheck2, Landmark, Leaf, MapPin, ShieldCheck, Users, Wheat } from 'lucide-react';
+import BlokRender from '@/components/BlokRender';
 import { Link } from 'react-router-dom';
-import IntroLoader from '@/components/IntroLoader';
-import HeroRotator from '@/components/HeroRotator';
-import FlipButton from '@/components/FlipButton';
+import { ArrowRight, Calendar, Layers } from 'lucide-react';
 import Reveal from '@/components/Reveal';
-import CountUp from '@/components/CountUp';
-import { villageOfficials } from '@/lib/mockData';
-import { listAgenda } from '@/lib/db';
-import type { Agenda } from '@/lib/types';
+import { getBerita } from '@/lib/db';
+import { getHome, getMenu, getPilar } from '@/lib/content';
 
-const menu = [
-  { icon: Landmark, title: 'Profil Desa', text: 'Kenali sejarah dan arah pembangunan desa.', to: '/profil' },
-  { icon: Users, title: 'Data Desa', text: 'Lihat data penduduk dan informasi wilayah.', to: '/data' },
-  { icon: ShieldCheck, title: 'Transparansi', text: 'Akses anggaran dan dokumen publik.', to: '/transparansi' },
-  { icon: FileCheck2, title: 'Layanan', text: 'Urus kebutuhan administrasi dengan mudah.', to: '/layanan' },
-  { icon: Wheat, title: 'Ekonomi & UMKM', text: 'Dukung produk unggulan warga.', to: '/umkm' },
-  { icon: CalendarDays, title: 'Agenda & Galeri', text: 'Ikuti kegiatan dan cerita dari desa.', to: '/agenda' }
-];
-
-const stats = [
-  ['Jumlah Penduduk', 4820], 
-  ['Kepala Keluarga', 1390], 
-  ['Dusun', 6], 
-  ['RT', 18], 
-  ['RW', 6]
-];
 
 export default function Home() {
-  const [agendas, setAgendas] = useState<Agenda[]>([]);
-
-  useEffect(() => {
-    listAgenda().then((data) => {
-      setAgendas(data.filter((a) => a.status === 'Tampil'));
-    });
-  }, []);
+  const beritaList = getBerita().slice(0, 4);
+  const cfg = getHome();
+  const pillars = getPilar();
+  const quickMenus = getMenu();
 
   return (
-    <>
-      <IntroLoader />
-      
-      {/* HERO SECTION */}
+    <div>
       <section className="hero">
         <div className="container">
-          <div className="hero-card liquid-panel">
-            <div className="hero-content">
-              <h1><HeroRotator /><br /><em>Dalam satu ruang.</em></h1>
-              <p className="hero-subtitle">Informasi, layanan, dan cerita warga Kelurahan Gunung Lingai yang terbuka untuk semua.</p>
-              <div className="hero-actions">
-                <FlipButton to="/layanan">Ajukan Layanan</FlipButton>
-                <FlipButton to="/agenda" secondary>Lihat Agenda</FlipButton>
+          <Reveal>
+            <div className="hero-card liquid-panel">
+              <div className="hero-content">
+                <span className="eyebrow">KELURAHAN GUNUNG LINGAI • KEC. SUNGAI PINANG</span>
+                <h1>
+                  {cfg.heroTitle} <em>{cfg.heroHighlight}</em>
+                </h1>
+                <p className="hero-subtitle">
+                  {cfg.heroSubtitle}
+                </p>
+                <div className="hero-actions">
+                  <Link to="/umkm" className="flip-button">
+                    <span className="flip-face flip-front">Jelajahi UMKM</span>
+                    <span className="flip-face flip-back">Buka Katalog</span>
+                  </Link>
+                  <Link to="/berita" className="flip-button flip-secondary">
+                    <span className="flip-face flip-front">Berita Ekonomi</span>
+                    <span className="flip-face flip-back">Lihat Kegiatan</span>
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* STATS SECTION */}
-      <div className="container">
-        <Reveal>
-          <div className="stats-strip">
-            {stats.map(([label, value]) => (
-              <div className="stat-item" key={String(label)}>
-                <strong><CountUp value={Number(value)} /></strong>
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </div>
-
-      {/* MENU SECTION */}
-      <section className="section">
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">JELAJAHI DESA</span>
-              <h2>Semua yang Anda cari, lebih dekat.</h2>
+          <Reveal>
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">{cfg.pilarEyebrow}</span>
+                <h2>{cfg.pilarTitle}</h2>
+              </div>
+              <p>{cfg.pilarDesc}</p>
             </div>
-            <p>Satu tempat untuk mengenal desa, mengurus layanan, dan ikut bergerak bersama.</p>
-          </div>
+          </Reveal>
           <div className="menu-grid">
-            {menu.map(({ icon: Icon, title, text, to }, index) => (
-              <Reveal key={title} delay={index * 80}>
-                <Link to={to} className="menu-card liquid-panel">
-                  <Icon size={25} />
-                  <div>
-                    <strong>{title}</strong>
-                    <p>{text}</p>
-                  </div>
-                  <ChevronRight className="arrow" size={18} />
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* AGENDA SECTION */}
-      <section className="section" style={{ paddingTop: 20 }}>
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">JANGAN LEWATKAN</span>
-              <h2>Agenda terdekat</h2>
-            </div>
-            <Link to="/agenda" className="text-link">Lihat semua <ArrowRight size={16} /></Link>
-          </div>
-          <div className="agenda-grid">
-            {agendas.slice(0, 3).map((agenda, index) => {
-              const date = new Date(agenda.start);
+            {pillars.map((item, idx) => {
               return (
-                <Reveal key={agenda.id} delay={index * 80}>
-                  <article className="agenda-card">
-                    <div className="date-box">
-                      <strong>{date.getDate()}</strong>
-                      <span>{date.toLocaleDateString('id-ID', { month: 'short' })}</span>
-                    </div>
+                <Reveal key={item.id} delay={idx * 70}>
+                  <Link to={item.meta || '/umkm'} className="menu-card">
+                    <Layers size={24} />
                     <div>
-                      <span className="eyebrow">{agenda.category}</span>
-                      <h3>{agenda.title}</h3>
-                      <p><MapPin size={13} style={{ verticalAlign: 'middle' }} /> {agenda.location}</p>
+                      <strong>{item.title}</strong>
+                      <p>{item.subtitle}</p>
                     </div>
-                  </article>
+                    <span className="arrow"><ArrowRight size={18} /></span>
+                  </Link>
                 </Reveal>
               );
             })}
           </div>
-          {agendas.length === 0 && (
-             <p className="muted" style={{ marginTop: 16 }}>Belum ada agenda terdekat saat ini.</p>
-          )}
         </div>
       </section>
 
-      {/* STEPS SECTION */}
-      <section className="section steps-section">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">LAYANAN TANPA RIBET</span>
-              <h2>Langkah layanan dalam 4 langkah</h2>
-            </div>
-          </div>
-          <div className="steps">
-            {[
-              ['01','Pilih Layanan','Temukan layanan sesuai kebutuhan Anda.'],
-              ['02','Isi Formulir','Lengkapi data dengan jelas dan benar.'],
-              ['03','Unggah Berkas','Siapkan dokumen pendukung yang diminta.'],
-              ['04','Ambil Surat','Terima kabar saat surat siap diambil.']
-            ].map(([number,title,text]) => (
-              <Reveal key={number}>
-                <div className="step">
-                  <div className="step-number">{number}</div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* OFFICIALS SECTION */}
-      <section className="section">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">PELAYANAN WARGA</span>
-              <h2>Perangkat desa siap membantu.</h2>
-            </div>
-          </div>
-          <div className="official-grid">
-            {villageOfficials.map((official, index) => (
-              <Reveal key={official.name} delay={index * 80}>
-                <article className="official-card">
-                  <div className="official-avatar">{official.initials}</div>
-                  <h3>{official.name}</h3>
-                  <p>{official.role}</p>
-                  <a href="tel:+62274123456">Hubungi</a>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* QUOTES SECTION */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">CERITA WARGA</span>
-              <h2>Suara Warga</h2>
+          <Reveal>
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">{cfg.menuEyebrow}</span>
+                <h2>{cfg.menuTitle}</h2>
+              </div>
             </div>
-          </div>
-          <div className="quote-grid">
-            {[
-              ['“Layanan surat sekarang lebih jelas dan cepat. Saya tidak perlu bingung lagi.”','Rina, Dusun Krajan'],
-              ['“Informasi agenda desa mudah ditemukan. Kami jadi lebih sering ikut kegiatan.”','Doni, Dusun Sumberrejo'],
-              ['“Produk UMKM warga semakin dikenal. Semoga terus berkembang.”','Maya, Dusun Tegalrejo']
-            ].map(([quote,author], index) => (
-              <Reveal key={author} delay={index * 80}>
-                <article className="quote-card">
-                  <blockquote>{quote}</blockquote>
-                  <cite>{author}</cite>
-                  <p className="example-note">Contoh, akan diganti dengan testimoni yang sudah mendapat izin.</p>
-                </article>
-              </Reveal>
-            ))}
+          </Reveal>
+          <div className="menu-grid">
+            {quickMenus.map((item, idx) => {
+              return (
+                <Reveal key={item.id} delay={idx * 60}>
+                  <Link to={item.meta || '/'} className="menu-card">
+                    <Layers size={22} />
+                    <div>
+                      <strong>{item.title}</strong>
+                      <p>{item.subtitle}</p>
+                    </div>
+                    <span className="arrow"><ArrowRight size={18} /></span>
+                  </Link>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* CTA SECTION */}
-      <section className="cta-band">
-        <div className="container cta-inner">
-          <div>
-            <h2>Punya aspirasi atau keluhan?</h2>
-            <p>Suara Anda membantu Kelurahan Gunung Lingai tumbuh lebih baik.</p>
-          </div>
-          <FlipButton to="/layanan#pengaduan" secondary>Sampaikan Aspirasi</FlipButton>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="public-footer">
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <div className="footer-grid">
-            <div className="footer-brand">
-              <Link to="/" className="brand">
-                <span className="brand-mark"><Leaf size={18} /></span>
-                <span>
-                  <strong>Kelurahan Gunung Lingai</strong>
-                  <small>Ruang tumbuh bersama</small>
-                </span>
+          <Reveal>
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">{cfg.beritaEyebrow}</span>
+                <h2>{cfg.beritaTitle}</h2>
+              </div>
+              <Link to="/berita" className="text-link">
+                Semua Berita <ArrowRight size={16} />
               </Link>
-              <p>Portal informasi dan layanan resmi Pemerintah Kelurahan Gunung Lingai.</p>
             </div>
-            <div className="footer-col">
-              <h3>Jelajahi</h3>
-              <Link to="/">Beranda</Link>
-              {menu.slice(0, 4).map((item) => (
-                <Link key={item.to} to={item.to}>{item.title}</Link>
+          </Reveal>
+          <div
+            className="content-card liquid-panel"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '20px',
+              alignItems: 'start',
+            }}
+          >
+            {beritaList[0] && (
+              <Link
+                to={`/berita/${beritaList[0].id}`}
+                className="umkm-card"
+                style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '100%' }}
+              >
+                <div style={{ position: 'relative' }}>
+                  <img
+                    src={beritaList[0].image}
+                    alt={beritaList[0].title}
+                    style={{ width: '100%', height: '260px', objectFit: 'cover', display: 'block' }}
+                  />
+                  <span
+                    className="badge"
+                    style={{ position: 'absolute', bottom: '12px', left: '12px', background: 'var(--primary-2)', color: '#fff' }}
+                  >
+                    <Calendar size={13} /> {beritaList[0].date}
+                  </span>
+                </div>
+                <div className="umkm-body" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <span className="eyebrow">{beritaList[0].category}</span>
+                  <h3 style={{ fontSize: '1.25rem', lineHeight: 1.35 }}>{beritaList[0].title}</h3>
+                  <p style={{ flex: 1 }}>{beritaList[0].summary}</p>
+                  <div className="umkm-footer">
+                    <span className="text-link">
+                      Baca Selengkapnya <ArrowRight size={14} />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {beritaList.slice(1).map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/berita/${item.id}`}
+                  className="doc-row"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '14px',
+                    textAlign: 'left',
+                    width: '100%',
+                  }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    style={{ width: '96px', height: '68px', objectFit: 'cover', borderRadius: '10px', flexShrink: 0 }}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <span style={{ fontSize: '0.78rem', opacity: 0.75, display: 'block', marginBottom: '2px' }}>
+                      {item.date} • {item.category}
+                    </span>
+                    <strong style={{ display: 'block', fontSize: '0.96rem', lineHeight: 1.3 }}>{item.title}</strong>
+                    <span
+                      style={{
+                        fontSize: '0.82rem',
+                        opacity: 0.8,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 1,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {item.summary}
+                    </span>
+                  </div>
+                </Link>
               ))}
             </div>
-            <div className="footer-col">
-              <h3>Informasi</h3>
-              <Link to="/agenda">Agenda</Link>
-              <Link to="/galeri">Galeri</Link>
-              <Link to="/kontak">Kontak</Link>
-              <a href="https://instagram.com" target="_blank" rel="noreferrer">Instagram</a>
-            </div>
-            <div className="footer-col">
-              <h3>Hubungi</h3>
-              <p>Jl. Raya Gunung Lingai No. 1<br />Kec. Sukamakmur, Jawa Tengah</p>
-              <p>(0274) 123456<br />WhatsApp 0812 3456 7890</p>
-            </div>
-          </div>
-          <div className="footer-bottom">
-            <span>© 2026 Pemerintah Kelurahan Gunung Lingai</span>
-            <span>Terbuka · Melayani · Bersama</span>
           </div>
         </div>
-      </footer>
-    </>
+      </section>
+      <BlokRender page="beranda" />
+    </div>
   );
 }

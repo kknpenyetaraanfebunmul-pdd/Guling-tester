@@ -1,33 +1,18 @@
-import { useEffect, useState } from 'react';
-import { CalendarDays, FileCheck2, GalleryVerticalEnd, MessageSquare, ArrowRight } from 'lucide-react';
+import BlokEditor from '@/components/BlokEditor';
+import { CalendarDays, FileCheck2, Store, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import StatCard from '@/components/StatCard';
-import StatusBadge from '@/components/StatusBadge';
-import { listAgenda, listPengaduan, getAdminList, type SimpleItem } from '@/lib/db';
-import type { Agenda, Pengaduan } from '@/lib/types';
+import ListEditor from '@/components/ListEditor';
+import SettingsForm from '@/components/SettingsForm';
+import { defaultMenu, defaultPilar, homeDefaults } from '@/lib/content';
+import { getBerita } from '@/lib/db';
+import { documents, umkms } from '@/lib/mockData';
 
 export default function Beranda() {
-  const [agendas, setAgendas] = useState<Agenda[]>([]);
-  const [pengaduan, setPengaduan] = useState<Pengaduan[]>([]);
-  const [docs, setDocs] = useState<SimpleItem[]>([]);
-  const [galleries, setGalleries] = useState<SimpleItem[]>([]);
-
-  useEffect(() => {
-    // Tarik data asli dari db.ts (localStorage)
-    listAgenda().then((data) => setAgendas(data.filter((a) => a.status === 'Tampil')));
-    listPengaduan().then(setPengaduan);
-    
-    // Ambil data statis dari localStorage (jika admin pernah nambah, ambil dari situ)
-    const savedDocs = getAdminList('transparansi', []);
-    const savedGallery = getAdminList('galeri', []);
-    setDocs(savedDocs);
-    setGalleries(savedGallery);
-  }, []);
+  const beritaList = getBerita();
 
   const hour = new Date().getHours();
   const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : 'Selamat sore';
-  
-  const newComplaints = pengaduan.filter((p) => p.status === 'Baru').length;
 
   return (
     <>
@@ -35,56 +20,68 @@ export default function Beranda() {
         <div>
           <span className="eyebrow">{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</span>
           <h1>{greeting}, Admin.</h1>
-          <p>Berikut ringkasan aktivitas Kelurahan Gunung Lingai hari ini.</p>
+          <p>Ringkasan Portal Ekonomi Rakyat & Transparansi Kelurahan Gunung Lingai.</p>
         </div>
       </div>
 
       <div className="admin-stats">
-        <StatCard label="Dokumen terbit" value={String(docs.length || 0)} icon={FileCheck2} tone="green" />
-        <StatCard label="Agenda aktif" value={String(agendas.length || 0)} icon={CalendarDays} tone="blue" />
-        <StatCard label="Pengaduan baru" value={String(newComplaints || 0)} icon={MessageSquare} tone="red" />
-        <StatCard label="Foto galeri" value={String(galleries.length || 0)} icon={GalleryVerticalEnd} tone="orange" />
+        <StatCard label="Dokumen PPID & SK/MOU" value={String(documents.length)} icon={FileCheck2} tone="green" />
+        <StatCard label="Berita Ekonomi" value={String(beritaList.length)} icon={CalendarDays} tone="blue" />
+        <StatCard label="Unit UMKM per RT" value={String(umkms.length)} icon={Store} tone="orange" />
       </div>
+
+      <SettingsForm section="beranda" title="Teks Utama Beranda" defaults={homeDefaults} fields={[
+        { key: 'heroTitle', label: 'Judul Utama' }, { key: 'heroHighlight', label: 'Teks Sorotan (Hijau)' },
+        { key: 'heroSubtitle', label: 'Subjudul / Deskripsi', area: true },
+      ]} />
+      <SettingsForm section="beranda" title="Bagian 3 Pilar: Judul" defaults={homeDefaults} fields={[
+        { key: 'pilarEyebrow', label: 'Teks kecil di atas judul' }, { key: 'pilarTitle', label: 'Judul bagian' }, { key: 'pilarDesc', label: 'Penjelasan', area: true },
+      ]} />
+      <ListEditor section="pilar" defaults={defaultPilar} labels={{ heading: 'Isi 3 Pilar (bisa ditambah)', noun: 'Pilar', title: 'Judul pilar', subtitle: 'Penjelasan', subtitleArea: true, meta: 'Tujuan link (contoh: /umkm)' }} />
+      <SettingsForm section="beranda" title="Bagian Akses Cepat: Judul" defaults={homeDefaults} fields={[
+        { key: 'menuEyebrow', label: 'Teks kecil di atas judul' }, { key: 'menuTitle', label: 'Judul bagian' },
+      ]} />
+      <ListEditor section="menu" defaults={defaultMenu} labels={{ heading: 'Kartu Akses Cepat', noun: 'Kartu', title: 'Judul kartu', subtitle: 'Penjelasan', subtitleArea: true, meta: 'Tujuan link (contoh: /profil)' }} />
+      <SettingsForm section="beranda" title="Bagian Berita Terkini: Judul" defaults={homeDefaults} fields={[
+        { key: 'beritaEyebrow', label: 'Teks kecil di atas judul' }, { key: 'beritaTitle', label: 'Judul bagian' },
+      ]} />
 
       <div className="admin-panels">
         <section className="admin-panel">
           <div className="panel-heading">
-            <h2>Agenda Mendatang</h2>
-            <Link to="/admin/agenda">Lihat semua <ArrowRight size={13} /></Link>
+            <h2>Berita Ekonomi Terbaru</h2>
+            <Link to="/admin/agenda">Kelola berita <ArrowRight size={13} /></Link>
           </div>
           <div className="panel-body compact-list">
-            {agendas.slice(0, 3).map((agenda) => (
-              <div className="compact-row" key={agenda.id}>
+            {beritaList.slice(0, 3).map((b) => (
+              <div className="compact-row" key={b.id}>
                 <div>
-                  <strong>{agenda.title}</strong>
-                  <small>{new Date(agenda.start).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} · {agenda.location}</small>
+                  <strong>{b.title}</strong>
+                  <small>{b.date} · {b.category}</small>
                 </div>
-                <StatusBadge status={agenda.status} />
               </div>
             ))}
-            {agendas.length === 0 && <p className="muted">Belum ada agenda.</p>}
           </div>
         </section>
 
         <section className="admin-panel">
           <div className="panel-heading">
-            <h2>Pengaduan Terbaru</h2>
-            <Link to="/admin/pengaduan">Kelola <ArrowRight size={13} /></Link>
+            <h2>Katalog UMKM per RT</h2>
+            <Link to="/admin/umkm">Kelola UMKM <ArrowRight size={13} /></Link>
           </div>
           <div className="panel-body compact-list">
-            {pengaduan.slice(0, 3).map((item) => (
-              <div className="compact-row" key={item.id}>
+            {umkms.slice(0, 3).map((u) => (
+              <div className="compact-row" key={u.id}>
                 <div>
-                  <strong>{item.message}</strong>
-                  <small>{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</small>
+                  <strong>{u.name}</strong>
+                  <small>{u.rt} · {u.entityType} · {u.seller}</small>
                 </div>
-                <StatusBadge status={item.status} />
               </div>
             ))}
-            {pengaduan.length === 0 && <p className="muted">Belum ada pengaduan.</p>}
           </div>
         </section>
       </div>
+      <BlokEditor page="beranda" />
     </>
   );
 }

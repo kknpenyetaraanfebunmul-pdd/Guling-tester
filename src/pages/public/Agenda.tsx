@@ -1,128 +1,86 @@
-import { useEffect, useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { getBeritaPage } from '@/lib/content';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Calendar, Search } from 'lucide-react';
 import Reveal from '@/components/Reveal';
-import { listAgenda } from '@/lib/db';
-import type { Agenda as AgendaItem } from '@/lib/types';
-
-const categories = ['Semua', 'Musyawarah', 'Posyandu', 'Gotong Royong', 'Adat', 'Lainnya'];
+import { getBerita } from '@/lib/db';
 
 export default function Agenda() {
-  const [filter, setFilter] = useState('Semua');
-  const [agendas, setAgendas] = useState<AgendaItem[]>([]);
+  const page = getBeritaPage();
+  const [query, setQuery] = useState('');
+  const agendaItems = getBerita();
 
-  useEffect(() => {
-    listAgenda().then(setAgendas);
-  }, []);
-
-  const now = new Date();
-
-  // Agenda yang akan datang (waktu belum lewat & status Tampil)
-  const upcoming = agendas.filter(
+  const filtered = agendaItems.filter(
     (item) =>
-      item.status === 'Tampil' &&
-      new Date(item.start) >= now &&
-      (filter === 'Semua' || item.category === filter)
-  );
-
-  // Arsip (waktu sudah lewat & status Tampil)
-  const past = agendas.filter(
-    (item) => item.status === 'Tampil' && new Date(item.start) < now
+      !query.trim() ||
+      item.title.toLowerCase().includes(query.toLowerCase()) ||
+      (item.summary?.toLowerCase() ?? '').includes(query.toLowerCase())
   );
 
   return (
-    <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="eyebrow">KALENDER DESA</span>
-          <h1>Agenda</h1>
-          <p>Kegiatan yang akan datang dan arsip kegiatan Kelurahan Gunung Lingai.</p>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          {/* Filter Kategori */}
-          <div className="filter-row">
-            {categories.map((item) => (
-              <button
-                className={`filter-button ${filter === item ? 'active' : ''}`}
-                key={item}
-                onClick={() => setFilter(item)}
-              >
-                {item}
-              </button>
-            ))}
+    <div className="page-stack">
+      <Reveal>
+        <section className="page-hero liquid-panel">
+          <span className="eyebrow">{page.heroEyebrow}</span>
+          <h1>{page.heroTitle}</h1>
+          <p>{page.heroDesc}</p>
+          <div className="hero-search" style={{ marginTop: '10px', maxWidth: '420px' }}>
+            <Search size={16} />
+            <input
+              type="text"
+              placeholder="Cari berita..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </div>
+        </section>
+      </Reveal>
 
-          {/* Agenda Akan Datang */}
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">DEKAT</span>
-              <h2>Akan Datang</h2>
-            </div>
-          </div>
-
-          <div className="agenda-grid">
-            {upcoming.map((agenda, index) => {
-              const date = new Date(agenda.start);
-              return (
-                <Reveal key={agenda.id} delay={index * 70}>
-                  <article className="agenda-card">
-                    <div className="date-box">
-                      <strong>{date.getDate()}</strong>
-                      <span>{date.toLocaleDateString('id-ID', { month: 'short' })}</span>
-                    </div>
-                    <div>
-                      <span className="eyebrow">{agenda.category}</span>
-                      <h3>{agenda.title}</h3>
-                      <p>
-                        <MapPin size={13} style={{ verticalAlign: 'middle' }} /> {agenda.location}
-                      </p>
-                      <p style={{ marginTop: 5 }}>
-                        {date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
-                      </p>
-                    </div>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-
-          {upcoming.length === 0 && (
-            <div className="empty-state">Belum ada agenda untuk kategori ini.</div>
-          )}
-
-          {/* Arsip */}
-          <div className="section-heading" style={{ marginTop: 64 }}>
-            <div>
-              <span className="eyebrow">CATATAN</span>
-              <h2>Arsip</h2>
-            </div>
-          </div>
-
-          <div className="agenda-grid">
-            {past.map((agenda, index) => (
-              <Reveal key={agenda.id} delay={index * 70}>
-                <article className="agenda-card">
-                  <div className="date-box">
-                    <strong>—</strong>
-                    <span>Arsip</span>
-                  </div>
-                  <div>
-                    <span className="eyebrow">{agenda.category}</span>
-                    <h3>{agenda.title}</h3>
-                    <p>{agenda.location}</p>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-
-          {past.length === 0 && (
-            <div className="empty-state">Belum ada agenda arsip.</div>
-          )}
-        </div>
-      </section>
-    </>
+      <Reveal>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {filtered.map((item) => (
+            <Link
+              key={item.id}
+              to={`/berita/${item.id}`}
+              className="umkm-card"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'minmax(200px, 260px) 1fr',
+                overflow: 'hidden',
+              }}
+            >
+              <div style={{ position: 'relative', minHeight: '170px' }}>
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  loading="lazy"
+                />
+                <span
+                  className="badge"
+                  style={{ position: 'absolute', top: '10px', left: '10px', background: 'var(--primary-2)', color: '#fff' }}
+                >
+                  {item.category}
+                </span>
+              </div>
+              <div className="umkm-body" style={{ justifyContent: 'space-between' }}>
+                <div>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Calendar size={13} /> {item.date} • {item.category}
+                  </span>
+                  <h2 style={{ fontSize: '1.15rem', margin: '6px 0 8px' }}>{item.title}</h2>
+                  <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>{item.summary}</p>
+                </div>
+                <div style={{ marginTop: '10px' }}>
+                  <span className="text-link" style={{ fontSize: '13px' }}>
+                    Baca Selengkapnya <ArrowRight size={14} />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </section>
+      </Reveal>
+    </div>
   );
 }

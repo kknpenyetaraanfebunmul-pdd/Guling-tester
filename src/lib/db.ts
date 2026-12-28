@@ -1,9 +1,11 @@
-import { agendas as initialAgendas, complaints as initialComplaints } from './mockData';
-import type { Agenda, ComplaintStatus, Pengaduan } from './types';
+import { beritaList, galleries as initialGalleries, rtUmkmMap as initialRtMap, umkms as initialUmkms } from './mockData';
+import type { Agenda, UmkmDokumentasiItem, UmkmProdukItem, UmkmRtItem } from './types';
+
+import { persist } from './cloud';
+import { toImageUrl } from './media';
 
 // Replace with Firestore calls. Components must never import Firebase directly.
 const AGENDA_KEY = 'desa-agenda';
-const COMPLAINT_KEY = 'desa-pengaduan';
 
 function loadStore<T>(key: string, fallback: T[]): T[] {
   try {
@@ -15,31 +17,101 @@ function loadStore<T>(key: string, fallback: T[]): T[] {
 }
 
 function saveStore<T>(key: string, data: T[]): void {
-  localStorage.setItem(key, JSON.stringify(data));
+  persist(key, data);
 }
 
-let agendaStore = loadStore<Agenda>(AGENDA_KEY, initialAgendas);
-let complaintStore = loadStore<Pengaduan>(COMPLAINT_KEY, initialComplaints);
+const initialBerita: Agenda[] = beritaList.map((b, i) => ({ id: b.id, title: b.title, start: `2026-10-${String(20 - i).padStart(2, '0')}T08:00`, location: 'Kelurahan Gunung Lingai', description: b.summary, category: 'Lainnya', status: 'Tampil', date: b.date, summary: b.summary, image: b.image }));
+const readAgenda = () => loadStore<Agenda>(AGENDA_KEY, initialBerita);
+
+export function getBerita() {
+  return readAgenda().filter((a) => a.status === 'Tampil').sort((a, b) => b.start.localeCompare(a.start)).map((a) => ({
+    id: a.id, title: a.title, category: a.category,
+    date: new Date(a.start).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+    summary: (a.description || a.summary || '').split(/\n\s*\n/)[0],
+    body: a.description || a.summary || '',
+    image: toImageUrl(a.image || '') || 'https://picsum.photos/seed/berita/900/560',
+  }));
+}
 const wait = (ms = 200) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
-export async function listAgenda(): Promise<Agenda[]> { await wait(); return [...agendaStore]; }
-export async function saveAgenda(agenda: Agenda): Promise<Agenda> { await wait(); agendaStore = agendaStore.some((item) => item.id === agenda.id) ? agendaStore.map((item) => item.id === agenda.id ? agenda : item) : [agenda, ...agendaStore]; saveStore(AGENDA_KEY, agendaStore); return agenda; }
-export async function toggleAgenda(id: string): Promise<void> { await wait(); agendaStore = agendaStore.map((item) => item.id === id ? { ...item, status: item.status === 'Tampil' ? 'Tersembunyi' : 'Tampil' } : item); saveStore(AGENDA_KEY, agendaStore); }
-export async function deleteAgenda(id: string): Promise<void> { await wait(); agendaStore = agendaStore.filter((item) => item.id !== id); saveStore(AGENDA_KEY, agendaStore); }
-export async function listPengaduan(): Promise<Pengaduan[]> { await wait(); return [...complaintStore]; }
-export async function addPengaduan(message: string, contact: string): Promise<Pengaduan> {
-  await wait();
-  const item: Pengaduan = { id: `pgd-${Date.now()}`, message: message.trim(), contact: contact.trim(), createdAt: new Date().toISOString().slice(0, 10), status: 'Baru' };
-  complaintStore = [item, ...complaintStore];
-  saveStore(COMPLAINT_KEY, complaintStore);
-  return item;
-}
-export async function updatePengaduanStatus(id: string, status: ComplaintStatus): Promise<void> { await wait(); complaintStore = complaintStore.map((item) => item.id === id ? { ...item, status } : item); saveStore(COMPLAINT_KEY, complaintStore); }
-
+export async function listAgenda(): Promise<Agenda[]> { await wait(); return readAgenda(); }
+export async function saveAgenda(agenda: Agenda): Promise<Agenda> { await wait(); const all = readAgenda(); saveStore(AGENDA_KEY, all.some((i) => i.id === agenda.id) ? all.map((i) => i.id === agenda.id ? agenda : i) : [agenda, ...all]); return agenda; }
+export async function toggleAgenda(id: string): Promise<void> { await wait(); saveStore<Agenda>(AGENDA_KEY, readAgenda().map((i) => i.id === id ? { ...i, status: i.status === 'Tampil' ? 'Tersembunyi' : 'Tampil' } : i)); }
+export async function deleteAgenda(id: string): Promise<void> { await wait(); saveStore(AGENDA_KEY, readAgenda().filter((i) => i.id !== id)); }
 export interface SimpleItem { id: string; title: string; subtitle: string; meta: string; visible: boolean; }
 export function getAdminList(section: string, fallback: SimpleItem[]): SimpleItem[] { return loadStore<SimpleItem>(`desa-admin-${section}`, fallback); }
 export function saveAdminList(section: string, items: SimpleItem[]): void { saveStore(`desa-admin-${section}`, items); }
 export function getAdminSettings(section: string, fallback: Record<string, string>): Record<string, string> {
   try { const raw = localStorage.getItem(`desa-settings-${section}`); return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback }; } catch { return { ...fallback }; }
 }
-export function saveAdminSettings(section: string, data: Record<string, string>): void { localStorage.setItem(`desa-settings-${section}`, JSON.stringify(data)); }
+export function saveAdminSettings(section: string, data: Record<string, string>): void { persist(`desa-settings-${section}`, data); }
+
+export function normalizeRt(input: string): string {
+  const match = input.match(/\d+/);
+  if (!match) return input.trim().toUpperCase();
+  const num = parseInt(match[0], 10);
+  return `RT ${String(num).padStart(2, '0')}`;
+}
+
+export function getSection<T>(key: string, fallback: T[]): T[] {
+  return loadStore<T>(key, fallback);
+}
+
+export function saveSection<T>(key: string, data: T[]): void {
+  saveStore<T>(key, data);
+}
+
+const defaultUmkmRt: UmkmRtItem[] = initialRtMap.map((r, i) => ({
+  id: `rt-${i + 1}`,
+  rt: normalizeRt(r.rt),
+  kampung: r.entity,
+  sektor: r.specialty,
+  linkMaps: '',
+  penanggungJawab: r.pj,
+  noWa: r.phone,
+  visible: true,
+}));
+
+const defaultUmkmProduk: UmkmProdukItem[] = initialUmkms.map((u) => ({
+  id: u.id,
+  rt: normalizeRt(u.rt),
+  judul: u.name,
+  deskripsi: u.description,
+  nib: u.nib || '',
+  catatan: u.note || '',
+  penanggungJawab: u.seller,
+  noWa: u.phone,
+  foto: u.image,
+  visible: true,
+}));
+
+const defaultUmkmDokumentasi: UmkmDokumentasiItem[] = initialGalleries.map((g, i) => ({
+  id: g.id,
+  foto: g.image,
+  judul: g.title,
+  tanggal: `2026-10-${String(10 + i).padStart(2, '0')}`,
+  deskripsiSingkat: `Dokumentasi kegiatan ${g.title} di Kelurahan Gunung Lingai.`,
+  deskripsiLengkap: `Dokumentasi lengkap kegiatan ${g.title} yang dilaksanakan pada ${g.date} bersama warga dan pelaku UMKM Kelurahan Gunung Lingai.`,
+  visible: true,
+}));
+
+export function getUmkmRt(): UmkmRtItem[] {
+  return getSection<UmkmRtItem>('umkm_rt', defaultUmkmRt);
+}
+export function saveUmkmRt(items: UmkmRtItem[]): void {
+  saveSection<UmkmRtItem>('umkm_rt', items.map((item) => ({ ...item, rt: normalizeRt(item.rt) })));
+}
+
+export function getUmkmProduk(): UmkmProdukItem[] {
+  return getSection<UmkmProdukItem>('umkm_produk', defaultUmkmProduk);
+}
+export function saveUmkmProduk(items: UmkmProdukItem[]): void {
+  saveSection<UmkmProdukItem>('umkm_produk', items.map((item) => ({ ...item, rt: normalizeRt(item.rt) })));
+}
+
+export function getUmkmDokumentasi(): UmkmDokumentasiItem[] {
+  return getSection<UmkmDokumentasiItem>('umkm_dokumentasi', defaultUmkmDokumentasi);
+}
+export function saveUmkmDokumentasi(items: UmkmDokumentasiItem[]): void {
+  saveSection<UmkmDokumentasiItem>('umkm_dokumentasi', items);
+}

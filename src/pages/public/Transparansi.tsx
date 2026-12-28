@@ -1,9 +1,120 @@
-import { Download } from 'lucide-react';
+import { getPpidPage } from '@/lib/content';
 import { useState } from 'react';
+import { Download, Eye, EyeOff, FileText, ShieldCheck } from 'lucide-react';
 import Reveal from '@/components/Reveal';
-import { documents } from '@/lib/mockData';
 import { getAdminList } from '@/lib/db';
+import { toDownloadUrl, toPreviewUrl } from '@/lib/media';
+import { documents } from '@/lib/mockData';
+import type { Dokumen } from '@/lib/types';
 
-const defaultDocs = documents.map((d) => ({ id: d.id, title: d.title, subtitle: `${d.type} · ${d.year}`, meta: d.size, visible: d.visible }));
+type PpDoc = Dokumen & { url?: string };
 
-export default function Transparansi() { const docs = getAdminList('transparansi', defaultDocs).filter((d) => d.visible); const [year, setYear] = useState(2026); const rows = year === 2026 ? [['Pendapatan','Rp 2.450.000.000','Rp 2.390.000.000'],['Belanja','Rp 2.520.000.000','Rp 2.280.000.000'],['Pembiayaan','Rp 70.000.000','Rp 70.000.000']] : [['Pendapatan','Rp 2.210.000.000','Rp 2.180.000.000'],['Belanja','Rp 2.300.000.000','Rp 2.210.000.000'],['Pembiayaan','Rp 90.000.000','Rp 90.000.000']]; return <><section className="page-hero"><div className="container"><span className="eyebrow">KETERBUKAAN PUBLIK</span><h1>Transparansi</h1><p>Anggaran dan dokumen desa dapat diakses secara terbuka oleh masyarakat.</p></div></section><section className="section"><div className="container"><div className="tabs">{[2026,2025,2024].map((item) => <button className={`tab ${year === item ? 'active' : ''}`} key={item} onClick={() => setYear(item)}>Tahun {item}</button>)}</div><Reveal><div className="table-wrap"><table><thead><tr><th>Komponen</th><th>Anggaran</th><th>Realisasi</th></tr></thead><tbody>{rows.map((row) => <tr key={row[0]}><td><strong>{row[0]}</strong></td><td>{row[1]}</td><td>{row[2]}</td></tr>)}</tbody></table></div></Reveal><div className="section-heading" style={{ marginTop: 55 }}><div><span className="eyebrow">ARSIP DOKUMEN</span><h2>Dokumen publik</h2></div></div><div className="document-list">{docs.map((doc, index) => <Reveal key={doc.id} delay={index * 70}><div className="document-row"><div><strong>{doc.title}</strong><small>{doc.subtitle} · {doc.meta}</small></div><button className="download-button"><Download size={14} /> Unduh</button></div></Reveal>)}</div></div></section></>; }
+export default function Transparansi() {
+  const page = getPpidPage();
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const saved = getAdminList('transparansi', []);
+  const hasSaved = localStorage.getItem('desa-admin-transparansi') !== null;
+  const ppidDocs: PpDoc[] = saved.length > 0 || hasSaved
+    ? saved.filter((d) => d.visible).map((d) => {
+        const isUrl = d.meta.startsWith('http');
+        return {
+          id: d.id,
+          title: d.title,
+          type: d.subtitle || 'PPID',
+          year: 2026,
+          size: isUrl ? 'Dokumen' : d.meta || 'PDF',
+          category: 'PPID' as const,
+          url: isUrl ? d.meta : undefined,
+          visible: true,
+        };
+      })
+    : documents.filter((d) => d.visible && (d.category === 'PPID' || d.category === 'Maklumat'));
+
+  return (
+    <div className="page-stack">
+      <Reveal>
+        <section className="page-hero liquid-panel">
+          <span className="eyebrow">{page.heroEyebrow}</span>
+          <h1>{page.heroTitle}</h1>
+          <p>{page.heroDesc}</p>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="content-card liquid-panel">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">{page.docEyebrow}</span>
+              <h2>{page.docTitle}</h2>
+            </div>
+          </div>
+          <div className="doc-list">
+            {ppidDocs.map((doc) => {
+              const isOpen = previewId === doc.id;
+              const previewUrl = toPreviewUrl(doc.url);
+              const downloadUrl = toDownloadUrl(doc.url);
+              return (
+                <div key={doc.id} className="doc-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <div>
+                      <strong style={{ display: 'block' }}>{doc.title}</strong>
+                      <span style={{ fontSize: '0.85rem', opacity: 0.8 }}>
+                        {doc.type} • Tahun {doc.year} • {doc.size}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className={isOpen ? 'pill-button active' : 'pill-button'}
+                        onClick={() => setPreviewId(isOpen ? null : doc.id)}
+                      >
+                        {isOpen ? <EyeOff size={14} /> : <Eye size={14} />}
+                        {isOpen ? 'Tutup Pratinjau' : 'Pratinjau'}
+                      </button>
+                      {downloadUrl ? (
+                        <a className="pill-button active" href={downloadUrl} target="_blank" rel="noreferrer">
+                          {doc.category === 'Maklumat' ? <ShieldCheck size={14} /> : <FileText size={14} />}
+                          Unduh <Download size={14} />
+                        </a>
+                      ) : (
+                        <button type="button" className="pill-button active" disabled title="Link dokumen belum diisi di Admin Dashboard">
+                          {doc.category === 'Maklumat' ? <ShieldCheck size={14} /> : <FileText size={14} />}
+                          Unduh <Download size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {isOpen && (
+                    <div
+                      style={{
+                        marginTop: '14px',
+                        padding: '14px',
+                        borderRadius: '12px',
+                        border: '1px dashed var(--border)',
+                        background: 'var(--bg)',
+                      }}
+                    >
+                      <span className="eyebrow" style={{ display: 'block', marginBottom: '8px' }}>PRATINJAU DOKUMEN</span>
+                      {previewUrl ? (
+                        <iframe
+                          title={doc.title}
+                          src={previewUrl}
+                          style={{ width: '100%', maxWidth: '720px', aspectRatio: '210 / 297', display: 'block', margin: '0 auto', border: 0, borderRadius: '10px', background: '#fff' }}
+                          allow="autoplay"
+                        />
+                      ) : (
+                        <p style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                          Pratinjau belum tersedia untuk <strong>{doc.title}</strong> ({doc.size}). Tambahkan link Google Drive atau URL PDF di Admin Dashboard.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </Reveal>
+    </div>
+  );
+}

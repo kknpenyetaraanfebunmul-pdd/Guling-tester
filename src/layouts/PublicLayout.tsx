@@ -1,27 +1,33 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Leaf, Menu, Moon, Phone, Sun, X } from 'lucide-react';
+import { Menu, Moon, Phone, Sun, X } from 'lucide-react';
 import { getInitialTheme, setTheme, type Theme } from '@/lib/theme';
+import BrandMark from '@/components/BrandMark';
+import { getFooterLinks, getKontak, getWeb } from '@/lib/content';
 import AnimatedOutlet from '@/components/AnimatedOutlet';
 
-// Urutan menu dirapikan
 const sections = [
-  ['/', 'Beranda'], 
-  ['/profil', 'Profil Desa'], 
-  ['/data', 'Data Desa'], 
-  ['/layanan', 'Layanan'], 
-  ['/transparansi', 'Transparansi'], 
-  ['/agenda', 'Agenda'], 
-  ['/galeri', 'Galeri'], 
-  ['/umkm', 'Ekonomi & UMKM'], 
+  ['/', 'Beranda'],
+  ['/profil', 'Profil Kelurahan'],
+  ['/berita', 'Berita'],
+  ['/ppid', 'PPID'],
+  ['/sk-mou', 'SK & MOU'],
+  ['/umkm', 'Katalog UMKM'],
   ['/kontak', 'Kontak']
 ];
 
 export default function PublicLayout() {
   const [theme, setThemeState] = useState<Theme>(() => getInitialTheme());
   const [drawer, setDrawer] = useState(false);
+  const cfg = getKontak();
+  const web = getWeb();
+  const links1 = getFooterLinks(1);
+  const links2 = getFooterLinks(2);
   
-  useEffect(() => setTheme(theme), [theme]);
+  useEffect(() => {
+    document.title = cfg.judul;
+    setTheme(theme);
+  }, [theme, cfg.judul]);
   
   const toggle = () => setThemeState(theme === 'light' ? 'dark' : 'light');
   
@@ -29,16 +35,15 @@ export default function PublicLayout() {
     <div className="public-shell">
       <header className="public-header liquid-panel">
         <Link to="/" className="brand">
-          <span className="brand-mark"><Leaf size={18} /></span>
+          <BrandMark logo={web.logo} />
           <span>
-            <strong>Kelurahan Gunung Lingai</strong>
-            <small>Ruang tumbuh bersama</small>
+            <strong>{web.brandName}</strong>
+            <small>{web.brandSub}</small>
           </span>
         </Link>
         
         <nav className="desktop-nav" aria-label="Navigasi utama">
-          {/* Ubah slice(0, 8) agar 8 menu tampil di desktop, menyisakan 'Kontak' untuk tombol Hubungi */}
-          {sections.slice(0, 8).map(([to, label]) => (
+          {sections.map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'}>
               {label}
             </NavLink>
@@ -74,11 +79,87 @@ export default function PublicLayout() {
       <main>
         <AnimatedOutlet />
       </main>
+
+      <footer
+        style={{
+          borderTop: '1px solid var(--border)',
+          background: 'var(--surface)',
+          marginTop: '48px',
+          padding: '48px 0 28px',
+        }}
+      >
+        <div className="container">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '28px',
+              marginBottom: '28px',
+            }}
+          >
+            <div>
+              <div className="brand" style={{ marginBottom: '10px' }}>
+                <BrandMark logo={web.logo} />
+                <span>
+                  <strong>{web.brandName}</strong>
+                  <small>{web.brandSub}</small>
+                </span>
+              </div>
+              <p className="muted" style={{ fontSize: '13px', lineHeight: 1.6 }}>
+                {web.footerDesc}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+              <span className="eyebrow">{web.footerCol1}</span>
+              {links1.map((l) => <Link key={l.id} to={l.to}>{l.label}</Link>)}
+</div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+              <span className="eyebrow">{web.footerCol2}</span>
+              {links2.map((l) => <Link key={l.id} to={l.to}>{l.label}</Link>)}
+              <span className="muted">{web.footerAlamat}</span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+              <span className="eyebrow">PENGEMBANG</span>
+              <p className="muted" style={{ fontSize: '13px' }}>
+                Website ini dibuat dan dikembangkan oleh <strong>KKN 53</strong>.
+              </p>
+              <a
+                href="https://kkn53.vercel.app"
+                target="_blank"
+                rel="noreferrer"
+                className="pill-button active"
+                style={{ alignSelf: 'flex-start' }}
+              >
+                Website KKN 53 →
+              </a>
+            </div>
+          </div>
+
+          <div
+            style={{
+              borderTop: '1px solid var(--border)',
+              paddingTop: '18px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '12px',
+              fontSize: '12px',
+              color: 'var(--text-muted)',
+            }}
+          >
+            <span>{web.copyright} • Dibuat oleh KKN 53</span>
+            <span>{web.footerRight}</span>
+          </div>
+        </div>
+      </footer>
       
       <nav className="mobile-bottom-nav" aria-label="Navigasi cepat">
         <NavLink to="/" end><span>⌂</span>Beranda</NavLink>
-        <NavLink to="/layanan"><span>＋</span>Layanan</NavLink>
-        <NavLink to="/agenda"><span>◷</span>Agenda</NavLink>
+        <NavLink to="/profil"><span>◉</span>Profil</NavLink>
+        <NavLink to="/berita"><span>◷</span>Berita</NavLink>
         <NavLink to="/kontak"><span>⌖</span>Kontak</NavLink>
         <button onClick={() => setDrawer(true)}><Menu size={17} />Menu</button>
       </nav>

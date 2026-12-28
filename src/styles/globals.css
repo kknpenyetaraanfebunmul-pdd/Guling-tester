@@ -72,3 +72,32 @@
   transform: scale(1.1);
 }
 
+
+
+/* Added for PPID, SK & MoU, Berita, and Katalog UMKM */
+.page-stack { width:min(1160px, calc(100% - 40px)); margin:32px auto 72px; display:flex; flex-direction:column; gap:24px; }
+.page-hero { padding:36px clamp(20px, 5vw, 48px); border-radius:24px; display:flex; flex-direction:column; gap:10px; }
+.page-hero h1 { font-size:clamp(28px, 4.5vw, 44px); letter-spacing:-.04em; }
+.page-hero p { color:var(--text-muted); max-width:680px; }
+.content-card { padding:28px clamp(20px, 4vw, 36px); border-radius:22px; }
+.doc-list { display:flex; flex-direction:column; gap:12px; }
+.doc-row { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:16px 18px; border-radius:14px; background:var(--surface); border:1px solid var(--border); transition:border-color .2s, transform .2s; }
+.doc-row:hover { border-color:var(--primary-2); transform:translateY(-1px); }
+.pill-button { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px; font-weight:700; transition:all .2s; }
+.pill-button:hover { border-color:var(--primary-2); color:var(--primary-2); }
+.pill-button.active { background:var(--primary-2); border-color:var(--primary-2); color:#fff; }
+.pill-button.active:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+.badge { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; background:var(--accent); color:var(--primary); font-size:12px; font-weight:700; }
+.card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:18px; }
+.umkm-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; transition:transform .25s, border-color .25s, box-shadow .25s; }
+.umkm-card:hover { transform:translateY(-4px); border-color:var(--primary-2); box-shadow:var(--shadow); }
+.umkm-card img { width:100%; height:200px; object-fit:cover; }
+.umkm-body { padding:18px; display:flex; flex-direction:column; gap:8px; flex:1; }
+.umkm-body h3 { font-size:17px; }
+.umkm-body p { color:var(--text-muted); font-size:14px; }
+.umkm-footer { margin-top:auto; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; align-items:flex-start; gap:10px; font-size:13px; font-weight:600; }
+
+/* Smooth theme & page transitions */
+body, .public-shell, .liquid-panel, .content-card, .umkm-card, .doc-row, .pill-button, .menu-card, .admin-panel {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}

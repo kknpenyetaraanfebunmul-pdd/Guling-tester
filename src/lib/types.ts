@@ -11,14 +11,10 @@ export interface Agenda {
   description?: string;
   category: AgendaCategory;
   status: AgendaStatus;
-}
-
-export interface Pengaduan {
-  id: string;
-  message: string;
-  contact: string;
-  createdAt: string;
-  status: ComplaintStatus;
+  // Fields for public display
+  image?: string;
+  date?: string;
+  summary?: string;
 }
 
 export interface Dokumen {
@@ -26,6 +22,8 @@ export interface Dokumen {
   title: string;
   year: number;
   type: string;
+  category: 'PPID' | 'SK' | 'MoU' | 'AD_ART' | 'Maklumat';
+  subCategory?: string;
   size: string;
   visible: boolean;
 }
@@ -37,12 +35,35 @@ export interface Galeri {
   date: string;
 }
 
+export type EntityType = 'BUMRT' | 'Kampung Mandiri' | 'UP2K' | 'P2L & Koperasi';
+
 export interface Umkm {
   id: string;
   name: string;
-  price: number;
+  entityType: EntityType;
+  rt: string;
+  description: string;
   seller: string;
+  nib?: string;
+  note?: string;
   image: string;
+  phone: string;
+}
+
+export interface BeritaKegiatan {
+  id: string;
+  title: string;
+  date: string;
+  category: 'Launching BUMRT' | 'Pembinaan UMKM' | 'Operasi Pasar' | 'Ketahanan Pangan';
+  summary: string;
+  image: string;
+}
+
+export interface RtMapItem {
+  rt: string;
+  entity: EntityType;
+  specialty: string;
+  pj: string;
   phone: string;
 }
 
@@ -52,4 +73,39 @@ export interface Penduduk {
   age: number;
   gender: 'Laki-laki' | 'Perempuan';
   dusun: string;
+}
+
+export interface UmkmRtItem {
+  id: string;
+  rt: string;
+  kampung: string;
+  sektor: string;
+  linkMaps: string;
+  namaTempat?: string;
+  penanggungJawab: string;
+  noWa: string;
+  visible: boolean;
+}
+
+export interface UmkmProdukItem {
+  id: string;
+  rt: string;
+  judul: string;
+  deskripsi: string;
+  nib: string;
+  catatan: string;
+  penanggungJawab: string;
+  noWa: string;
+  foto: string;
+  visible: boolean;
+}
+
+export interface UmkmDokumentasiItem {
+  id: string;
+  foto: string;
+  judul: string;
+  tanggal: string;
+  deskripsiSingkat: string;
+  deskripsiLengkap: string;
+  visible: boolean;
 }
