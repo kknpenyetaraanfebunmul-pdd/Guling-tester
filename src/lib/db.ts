@@ -66,7 +66,7 @@ const defaultUmkmRt: UmkmRtItem[] = initialRtMap.map((r, i) => ({
   rt: normalizeRt(r.rt),
   kampung: r.entity,
   sektor: r.specialty,
-  linkMaps: '',
+  linkMaps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Kelurahan Gunung Lingai ${normalizeRt(r.rt)}, Sungai Pinang, Samarinda`)}`,
   penanggungJawab: r.pj,
   noWa: r.phone,
   visible: true,
