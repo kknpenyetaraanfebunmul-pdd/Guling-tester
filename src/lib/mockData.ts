@@ -8,16 +8,16 @@ export const agendas: Agenda[] = [
 ];
 
 export const documents: Dokumen[] = [
-  { id: 'doc-1', title: 'Renstra Kecamatan Sungai Pinang 2025–2029 (Cakupan Gunung Lingai)', year: 2025, type: 'Renstra', category: 'PPID', size: '4,8 MB', visible: true },
-  { id: 'doc-2', title: 'Rencana Kerja (Renja) Kelurahan Gunung Lingai 2025–2026', year: 2025, type: 'Renja', category: 'PPID', size: '2,1 MB', visible: true },
-  { id: 'doc-3', title: 'Maklumat Pelayanan Kelurahan Gunung Lingai', year: 2026, type: 'Maklumat', category: 'Maklumat', size: '0,6 MB', visible: true },
-  { id: 'doc-4', title: 'MoU Pemasaran Lele Hidup dengan Dinas Perdagangan', year: 2025, type: 'MoU', category: 'MoU', subCategory: 'Dinas Perdagangan', size: '1,4 MB', visible: true },
-  { id: 'doc-5', title: 'SK BUMRT Kelurahan Gunung Lingai (RT 02, 03, 08, 20, 22)', year: 2022, type: 'SK', category: 'SK', subCategory: 'BUMRT', size: '1,9 MB', visible: true },
-  { id: 'doc-6', title: 'AD/ART Badan Usaha Milik RT (BUMRT)', year: 2022, type: 'AD/ART', category: 'AD_ART', subCategory: 'BUMRT', size: '1,2 MB', visible: true },
-  { id: 'doc-7', title: 'SK Kampung Mandiri Kelurahan Gunung Lingai', year: 2024, type: 'SK', category: 'SK', subCategory: 'Kampung Mandiri', size: '1,5 MB', visible: true },
-  { id: 'doc-8', title: 'SK UP2K (Usaha Peningkatan Pendapatan Keluarga)', year: 2024, type: 'SK', category: 'SK', subCategory: 'UP2K', size: '1,1 MB', visible: true },
-  { id: 'doc-9', title: 'SK Kelompok Tani (Poktan) Gunung Lingai', year: 2024, type: 'SK', category: 'SK', subCategory: 'Poktan', size: '1,3 MB', visible: true },
-  { id: 'doc-10', title: 'SK Bank Sampah Bernilai (Kampung Salai)', year: 2024, type: 'SK', category: 'SK', subCategory: 'Bank Sampah', size: '1,0 MB', visible: true },
+  { id: 'doc-1', title: 'Renstra Kecamatan Sungai Pinang 2025–2029 (Cakupan Gunung Lingai)', year: 2025, type: 'Renstra', category: 'PPID', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-2', title: 'Rencana Kerja (Renja) Kelurahan Gunung Lingai 2025–2026', year: 2025, type: 'Renja', category: 'PPID', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-3', title: 'Maklumat Pelayanan Kelurahan Gunung Lingai', year: 2026, type: 'Maklumat', category: 'Maklumat', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-4', title: 'MoU Pemasaran Lele Hidup dengan Dinas Perdagangan', year: 2025, type: 'MoU', category: 'MoU', subCategory: 'Dinas Perdagangan', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-5', title: 'SK BUMRT Kelurahan Gunung Lingai (RT 02, 03, 08, 20, 22)', year: 2022, type: 'SK', category: 'SK', subCategory: 'BUMRT', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-6', title: 'AD/ART Badan Usaha Milik RT (BUMRT)', year: 2022, type: 'AD/ART', category: 'AD_ART', subCategory: 'BUMRT', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-7', title: 'SK Kampung Mandiri Kelurahan Gunung Lingai', year: 2024, type: 'SK', category: 'SK', subCategory: 'Kampung Mandiri', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-8', title: 'SK UP2K (Usaha Peningkatan Pendapatan Keluarga)', year: 2024, type: 'SK', category: 'SK', subCategory: 'UP2K', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-9', title: 'SK Kelompok Tani (Poktan) Gunung Lingai', year: 2024, type: 'SK', category: 'SK', subCategory: 'Poktan', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
+  { id: 'doc-10', title: 'SK Bank Sampah Bernilai (Kampung Salai)', year: 2024, type: 'SK', category: 'SK', subCategory: 'Bank Sampah', size: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', visible: true },
 ];
 
 export const beritaList: BeritaKegiatan[] = [
