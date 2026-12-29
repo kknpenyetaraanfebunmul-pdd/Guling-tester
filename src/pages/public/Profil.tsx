@@ -1,3 +1,4 @@
+import RichText from '@/components/RichText';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import BlokRender from '@/components/BlokRender';
@@ -29,7 +30,7 @@ export default function Profil() {
             <Reveal>
               <article className="content-card prose">
                 <h2>Sejarah</h2>
-                {profil.sejarah.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}
+                <RichText value={profil.sejarah} />
               </article>
             </Reveal>
             <Reveal delay={80}>
@@ -66,12 +67,9 @@ export default function Profil() {
             
             {/* Google Maps Iframe */}
             <Reveal delay={80}>
-              <div style={{ borderRadius: '12px', overflow: 'hidden', minHeight: '290px', border: '1px solid var(--border)' }}>
+              <div className="map-frame" style={{ borderRadius: '12px', border: '1px solid var(--border)' }}>
                 <iframe
                   src={mapsEmbed(profil.petaQuery)}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0, minHeight: '290px', display: 'block' }}
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"

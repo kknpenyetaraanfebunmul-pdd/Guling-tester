@@ -69,13 +69,10 @@ export default function Kontak() {
                     <ExternalLink size={14} /> Buka Maps
                   </a>
                 </div>
-                <div style={{ borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--border)', height: '320px' }}>
+                <div className="map-frame" style={{ borderRadius: '14px', border: '1px solid var(--border)' }}>
                   <iframe
                     title="Peta Kantor Kelurahan Gunung Lingai Samarinda"
                     src={mapEmbedUrl}
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                   />

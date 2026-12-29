@@ -1,3 +1,5 @@
+import AdminGrid, { Tile } from '@/components/AdminGrid';
+import RichEditor from '@/components/RichEditor';
 import SettingsForm from '@/components/SettingsForm';
 import { umkmDefaults } from '@/lib/content';
 import { useState } from 'react';
@@ -158,27 +160,12 @@ export default function KatalogUmkm() {
         </div>
       </div>
 
+<AdminGrid>
+<Tile id="judul" title="Judul Halaman" desc="Judul dan kalimat pembuka di bagian atas halaman Katalog UMKM.">
       <SettingsForm section="halaman-umkm" title="Identitas dan Judul Halaman" defaults={umkmDefaults} fields={[{ key: 'heroEyebrow', label: 'Teks kecil di atas judul' }, { key: 'heroTitle', label: 'Judul halaman' }, { key: 'heroDesc', label: 'Kalimat pembuka halaman', area: true }]} />
 
-      <div className="admin-panel" style={{ padding: '14px 18px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginRight: '4px' }}>Filter RT:</span>
-          {['Semua', ...rtList.map((r) => r.rt)].map((rt) => (
-            <button
-              key={rt}
-              type="button"
-              className={activeRtFilter === rt ? 'pill-button active' : 'pill-button'}
-              onClick={() => {
-                setActiveRtFilter(rt);
-                if (rt !== 'Semua') setProdukForm((prev) => ({ ...prev, rt }));
-              }}
-            >
-              {rt}
-            </button>
-          ))}
-        </div>
-      </div>
-
+</Tile>
+<Tile id="rt" title="Peta Lokasi per RT" desc="Data tiap RT: nama kampung, sektor usaha, penanggung jawab, nomor WhatsApp, dan lokasi peta.">
       {/* BAGIAN 1: Peta Lokasi per RT */}
       <section className="admin-panel">
         <div className="panel-heading">
@@ -251,6 +238,27 @@ export default function KatalogUmkm() {
           </table>
         </div>
       </section>
+
+</Tile>
+<Tile id="produk" title="Katalog Produk" desc="Produk warga per RT: foto, nama, deskripsi, NIB, dan catatan harga.">
+      <div className="admin-panel" style={{ padding: '14px 18px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginRight: '4px' }}>Filter RT:</span>
+          {['Semua', ...rtList.map((r) => r.rt)].map((rt) => (
+            <button
+              key={rt}
+              type="button"
+              className={activeRtFilter === rt ? 'pill-button active' : 'pill-button'}
+              onClick={() => {
+                setActiveRtFilter(rt);
+                if (rt !== 'Semua') setProdukForm((prev) => ({ ...prev, rt }));
+              }}
+            >
+              {rt}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* BAGIAN 2: Katalog Produk */}
       <section className="admin-panel">
@@ -328,6 +336,8 @@ export default function KatalogUmkm() {
         ))}
       </section>
 
+</Tile>
+<Tile id="dokumentasi" title="Dokumentasi Kegiatan" desc="Foto dan cerita kegiatan UMKM yang muncul sebagai pop-up di website.">
       {/* BAGIAN 3: Dokumentasi Kegiatan */}
       <section className="admin-panel">
         <div className="panel-heading">
@@ -349,9 +359,7 @@ export default function KatalogUmkm() {
           <label>Deskripsi Singkat (1 kalimat di kartu)
             <input type="text" value={dokForm.deskripsiSingkat} onChange={(e) => setDokForm({ ...dokForm, deskripsiSingkat: e.target.value })} placeholder="Ringkasan singkat kegiatan..." />
           </label>
-          <label>Deskripsi Lengkap (tampil di popup saat diklik)
-            <textarea rows={3} value={dokForm.deskripsiLengkap} onChange={(e) => setDokForm({ ...dokForm, deskripsiLengkap: e.target.value })} placeholder="Penjelasan lengkap kegiatan..." />
-          </label>
+          <RichEditor label="Deskripsi Lengkap (tampil di popup saat diklik)" value={dokForm.deskripsiLengkap} onChange={(html) => setDokForm((prev) => ({ ...prev, deskripsiLengkap: html }))} />
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button type="submit" className="primary-button">
               <Plus size={15} /> {editingDokId ? 'Perbarui Dokumentasi' : 'Tambah Dokumentasi'}
@@ -384,6 +392,8 @@ export default function KatalogUmkm() {
           </table>
         </div>
       </section>
+</Tile>
+</AdminGrid>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, Moon, Phone, Sun, X } from 'lucide-react';
 import { getInitialTheme, setTheme, type Theme } from '@/lib/theme';
 import BrandMark from '@/components/BrandMark';
@@ -17,8 +17,11 @@ const sections = [
 ];
 
 export default function PublicLayout() {
+  const { pathname } = useLocation();
   const [theme, setThemeState] = useState<Theme>(() => getInitialTheme());
   const [drawer, setDrawer] = useState(false);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   const cfg = getKontak();
   const web = getWeb();
   const links1 = getFooterLinks(1);
@@ -55,25 +58,48 @@ export default function PublicLayout() {
           <button className="theme-button" onClick={toggle} aria-label="Ganti tema">
             {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
           </button>
-          <button className="mobile-menu-button" onClick={() => setDrawer(true)} aria-label="Buka menu"><Menu /></button>
+          <button className="mobile-menu-button" onClick={() => setDrawer((v) => !v)} aria-label="Buka menu">
+            {drawer ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </header>
       
       {drawer && (
-        <div className="drawer-backdrop" onClick={() => setDrawer(false)}>
-          <aside className="public-drawer" onClick={(event) => event.stopPropagation()}>
-            <div className="drawer-heading">
-              <span className="eyebrow">MENU DESA</span>
-              <button className="icon-button" onClick={() => setDrawer(false)} aria-label="Tutup menu"><X /></button>
-            </div>
+        <>
+          <div
+            onClick={() => setDrawer(false)}
+            style={{ position: 'fixed', inset: 0, zIndex: 39, background: 'rgba(0,0,0,0.18)' }}
+          />
+          <div
+            style={{
+              position: 'fixed',
+              top: '108px',
+              right: '16px',
+              width: '220px',
+              padding: '10px',
+              borderRadius: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+              animation: 'dropDown 0.18s ease-out',
+              zIndex: 40,
+            }}
+            className="liquid-panel"
+          >
             {sections.map(([to, label]) => (
-              <Link key={to} to={to} onClick={() => setDrawer(false)}>{label}</Link>
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                onClick={() => setDrawer(false)}
+                className={({ isActive }) => (isActive ? 'pill-button active' : 'pill-button')}
+                style={{ width: '100%', justifyContent: 'flex-start', padding: '8px 12px', fontSize: '13px' }}
+              >
+                {label}
+              </NavLink>
             ))}
-            <button className="drawer-theme" onClick={toggle}>
-              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />} Gunakan tema {theme === 'light' ? 'gelap' : 'terang'}
-            </button>
-          </aside>
-        </div>
+          </div>
+        </>
       )}
       
       <main>
@@ -155,14 +181,6 @@ export default function PublicLayout() {
           </div>
         </div>
       </footer>
-      
-      <nav className="mobile-bottom-nav" aria-label="Navigasi cepat">
-        <NavLink to="/" end><span>⌂</span>Beranda</NavLink>
-        <NavLink to="/profil"><span>◉</span>Profil</NavLink>
-        <NavLink to="/berita"><span>◷</span>Berita</NavLink>
-        <NavLink to="/kontak"><span>⌖</span>Kontak</NavLink>
-        <button onClick={() => setDrawer(true)}><Menu size={17} />Menu</button>
-      </nav>
     </div>
   );
 }

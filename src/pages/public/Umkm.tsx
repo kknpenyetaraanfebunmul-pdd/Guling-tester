@@ -1,3 +1,4 @@
+import RichText from '@/components/RichText';
 import { useEffect, useState } from 'react';
 import { ExternalLink, MapPin, MessageCircle, ShieldCheck, X } from 'lucide-react';
 import Reveal from '@/components/Reveal';
@@ -133,13 +134,10 @@ export default function Umkm() {
                 </div>
 
                 {mapsEmbed(selectedRtData.linkMaps, selectedRtData.namaTempat) ? (
-                  <div style={{ borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border)', height: '320px' }}>
+                  <div className="map-frame" style={{ borderRadius: '16px', border: '1px solid var(--border)' }}>
                     <iframe
                       title={`Peta ${selectedRtData.rt}`}
                       src={mapsEmbed(selectedRtData.linkMaps, selectedRtData.namaTempat)}
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
                     />
@@ -234,7 +232,7 @@ export default function Umkm() {
                 <img src={toImageUrl(d.foto) || 'https://picsum.photos/seed/kegiatan/600/440'} alt={d.judul} loading="lazy" referrerPolicy="no-referrer" />
                 <div className="umkm-body">
                   <strong>{d.judul}</strong>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{d.tanggal}</span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{new Date(d.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                   <p>{d.deskripsiSingkat}</p>
                 </div>
               </article>
@@ -245,6 +243,7 @@ export default function Umkm() {
 
       {selectedDok && (
         <div
+          className="pop-backdrop"
           onClick={() => setSelectedDok(null)}
           style={{
             position: 'fixed',
@@ -258,16 +257,17 @@ export default function Umkm() {
           }}
         >
           <div
-            className="content-card liquid-panel"
+            className="content-card liquid-panel pop-card"
+            role="dialog"
+            aria-modal="true"
             onClick={(e) => e.stopPropagation()}
             style={{ maxWidth: '640px', width: '100%', position: 'relative', background: 'var(--surface)' }}
           >
             <button
               type="button"
-              className="icon-button"
+              className="close-x close-x-float"
               onClick={() => setSelectedDok(null)}
               aria-label="Tutup dokumentasi"
-              style={{ position: 'absolute', top: '12px', right: '12px' }}
             >
               <X size={20} />
             </button>
@@ -279,9 +279,9 @@ export default function Umkm() {
             />
             <h3 style={{ marginBottom: '4px' }}>{selectedDok.judul}</h3>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '10px' }}>
-              {selectedDok.tanggal}
+              {new Date(selectedDok.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
             </span>
-            <p style={{ lineHeight: 1.65 }}>{selectedDok.deskripsiLengkap}</p>
+            <RichText value={selectedDok.deskripsiLengkap} />
           </div>
         </div>
       )}

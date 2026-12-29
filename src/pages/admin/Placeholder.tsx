@@ -1,3 +1,4 @@
+import AdminGrid, { Tile } from '@/components/AdminGrid';
 import SettingsForm from '@/components/SettingsForm';
 import { ppidDefaults } from '@/lib/content';
 import { useEffect, useState } from 'react';
@@ -78,9 +79,8 @@ export default function Placeholder({ section = 'transparansi', embedded = false
     <>
       {!embedded && <>
         <div className="admin-heading"><div><span className="eyebrow">PENGELOLAAN DESA</span><h1>{cfg.title}</h1><p>{cfg.desc}</p></div></div>
-        <SettingsForm section="halaman-ppid" title="Identitas dan Judul Halaman" defaults={ppidDefaults} fields={[{ key: 'heroEyebrow', label: 'Teks kecil di atas judul' }, { key: 'heroTitle', label: 'Judul halaman' }, { key: 'heroDesc', label: 'Kalimat pembuka halaman', area: true }]} />
-        <SettingsForm section="halaman-ppid" title="Judul Bagian Dokumen Wajib" defaults={ppidDefaults} fields={[{ key: 'docEyebrow', label: 'Teks kecil' }, { key: 'docTitle', label: 'Judul bagian' }]} />
       </>}
+      {embedded ? <>
       <div className="admin-panel" style={{ marginBottom: 20 }}>
         <form className="form-grid" onSubmit={addItem}>
           <label>{cfg.labelTitle}
@@ -132,6 +132,65 @@ export default function Placeholder({ section = 'transparansi', embedded = false
           </table>
         </div>
       </div>
+      </> : <AdminGrid>
+<Tile id="judul" title="Judul Halaman" desc="Judul halaman PPID dan judul bagian dokumen wajib.">
+        <SettingsForm section="halaman-ppid" title="Identitas dan Judul Halaman" defaults={ppidDefaults} fields={[{ key: 'heroEyebrow', label: 'Teks kecil di atas judul' }, { key: 'heroTitle', label: 'Judul halaman' }, { key: 'heroDesc', label: 'Kalimat pembuka halaman', area: true }]} />
+        <SettingsForm section="halaman-ppid" title="Judul Bagian Dokumen Wajib" defaults={ppidDefaults} fields={[{ key: 'docEyebrow', label: 'Teks kecil' }, { key: 'docTitle', label: 'Judul bagian' }]} />
+</Tile>
+<Tile id="dokumen" title="Dokumen" desc="Menambah dokumen PPID (Renstra, Renja, Maklumat) lewat link Google Drive, serta mengedit atau menghapusnya.">
+      <div className="admin-panel" style={{ marginBottom: 20 }}>
+        <form className="form-grid" onSubmit={addItem}>
+          <label>{cfg.labelTitle}
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={`Masukkan ${cfg.labelTitle.toLowerCase()}`} required />
+          </label>
+          <label>
+            {cfg.labelSub}
+            <input type="text" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} placeholder={`Masukkan ${cfg.labelSub.toLowerCase()}`} />
+          </label>
+
+          <label>{cfg.labelMeta}
+              <input type="text" value={meta} onChange={(e) => setMeta(e.target.value)} placeholder="https://drive.google.com/..." />
+            </label>
+
+          <button className="primary-button" type="submit" style={{ marginTop: '10px' }}>
+            <Plus size={16} /> {editingId ? `Simpan ${cfg.title}` : `Tambah ${cfg.title}`}
+          </button>
+        </form>
+      </div>
+
+      <div className="admin-panel">
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>{cfg.labelTitle}</th>
+                <th>{cfg.labelSub}</th>
+                <th>{cfg.labelMeta}</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((it) => (
+                <tr key={it.id}>
+                  <td data-label={cfg.labelTitle}><strong>{it.title}</strong></td>
+                  <td data-label={cfg.labelSub}>{it.subtitle}</td>
+                  <td data-label={cfg.labelMeta}>{it.meta}</td>
+                  <td data-label="Status">{it.visible ? 'Tampil' : 'Tersembunyi'}</td>
+                  <td data-label="Aksi" style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" className="icon-button" onClick={() => editItem(it)} title="Edit"><Pencil size={16} /></button>
+                    <button type="button" className="icon-button" onClick={() => toggleItem(it.id)} title="Tampil/Sembunyi">{it.visible ? <Eye size={16} /> : <EyeOff size={16} />}</button>
+                    <button type="button" className="icon-button" onClick={() => removeItem(it.id)} title="Hapus"><Trash2 size={16} /></button>
+                  </td>
+                </tr>
+              ))}
+              {items.length === 0 && <tr><td colSpan={5} style={{ textAlign: 'center', padding: '30px' }} className="muted">Belum ada data.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+</Tile>
+      </AdminGrid>}
     </>
   );
 }

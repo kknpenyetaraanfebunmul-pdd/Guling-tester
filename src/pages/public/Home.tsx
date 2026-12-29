@@ -160,7 +160,7 @@ export default function Home() {
                 <Link
                   key={item.id}
                   to={`/berita/${item.id}`}
-                  className="doc-row"
+                  className="doc-row news-item"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -172,7 +172,7 @@ export default function Home() {
                   <img
                     src={item.image}
                     alt={item.title}
-                    style={{ width: '96px', height: '68px', objectFit: 'cover', borderRadius: '10px', flexShrink: 0 }}
+                    className="news-thumb"
                   />
                   <div style={{ minWidth: 0 }}>
                     <span style={{ fontSize: '0.78rem', opacity: 0.75, display: 'block', marginBottom: '2px' }}>

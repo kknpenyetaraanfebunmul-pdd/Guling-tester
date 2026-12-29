@@ -1,3 +1,5 @@
+import { toPlain } from './rich';
+import { demoBody } from './demo';
 import { beritaList, galleries as initialGalleries, rtUmkmMap as initialRtMap, umkms as initialUmkms } from './mockData';
 import type { Agenda, UmkmDokumentasiItem, UmkmProdukItem, UmkmRtItem } from './types';
 
@@ -20,14 +22,14 @@ function saveStore<T>(key: string, data: T[]): void {
   persist(key, data);
 }
 
-const initialBerita: Agenda[] = beritaList.map((b, i) => ({ id: b.id, title: b.title, start: `2026-10-${String(20 - i).padStart(2, '0')}T08:00`, location: 'Kelurahan Gunung Lingai', description: b.summary, category: 'Lainnya', status: 'Tampil', date: b.date, summary: b.summary, image: b.image }));
+const initialBerita: Agenda[] = beritaList.map((b, i) => ({ id: b.id, title: b.title, start: `2026-10-${String(20 - i).padStart(2, '0')}T08:00`, location: 'Kelurahan Gunung Lingai', description: demoBody(b.title, b.summary), category: 'Lainnya', status: 'Tampil', date: b.date, summary: b.summary, image: b.image }));
 const readAgenda = () => loadStore<Agenda>(AGENDA_KEY, initialBerita);
 
 export function getBerita() {
   return readAgenda().filter((a) => a.status === 'Tampil').sort((a, b) => b.start.localeCompare(a.start)).map((a) => ({
     id: a.id, title: a.title, category: a.category,
     date: new Date(a.start).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
-    summary: (a.description || a.summary || '').split(/\n\s*\n/)[0],
+    summary: toPlain(a.description || a.summary || '').slice(0, 170),
     body: a.description || a.summary || '',
     image: toImageUrl(a.image || '') || 'https://picsum.photos/seed/berita/900/560',
   }));
@@ -91,7 +93,7 @@ const defaultUmkmDokumentasi: UmkmDokumentasiItem[] = initialGalleries.map((g, i
   judul: g.title,
   tanggal: `2026-10-${String(10 + i).padStart(2, '0')}`,
   deskripsiSingkat: `Dokumentasi kegiatan ${g.title} di Kelurahan Gunung Lingai.`,
-  deskripsiLengkap: `Dokumentasi lengkap kegiatan ${g.title} yang dilaksanakan pada ${g.date} bersama warga dan pelaku UMKM Kelurahan Gunung Lingai.`,
+  deskripsiLengkap: demoBody(g.title, `Dokumentasi ${g.title} bersama warga dan pelaku UMKM.`),
   visible: true,
 }));
 

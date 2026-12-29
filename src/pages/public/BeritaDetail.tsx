@@ -1,3 +1,4 @@
+import RichText from '@/components/RichText';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, ChevronRight } from 'lucide-react';
 import Reveal from '@/components/Reveal';
@@ -41,7 +42,7 @@ export default function BeritaDetail() {
           />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', lineHeight: 1.75, fontSize: '1rem' }}>
-            {article.body.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}
+            <RichText value={article.body} />
           </div>
 
           <div style={{ marginTop: '28px', paddingTop: '18px', borderTop: '1px solid var(--border)' }}>

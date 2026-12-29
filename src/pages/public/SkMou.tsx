@@ -50,7 +50,7 @@ export default function SkMou() {
           <div>
             <strong style={{ display: 'block' }}>{doc.title}</strong>
             <span style={{ fontSize: '0.85rem', opacity: 0.8 }}>
-              {doc.subCategory ?? doc.type} • {doc.year} • {doc.size}
+              {doc.subCategory ?? doc.type} • {doc.year} • {doc.size.startsWith('http') ? 'Dokumen PDF' : doc.size}
             </span>
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -87,12 +87,13 @@ export default function SkMou() {
           >
             <span className="eyebrow" style={{ display: 'block', marginBottom: '8px' }}>PRATINJAU DOKUMEN</span>
             {previewUrl ? (
-              <iframe
-                title={doc.title}
-                src={previewUrl}
-                style={{ width: '100%', maxWidth: '720px', aspectRatio: '210 / 297', display: 'block', margin: '0 auto', border: 0, borderRadius: '10px', background: '#fff' }}
-                allow="autoplay"
-              />
+              <div className="pdf-frame" style={{ maxWidth: '720px', margin: '0 auto', borderRadius: '10px', background: '#fff' }}>
+                <iframe
+                  title={doc.title}
+                  src={previewUrl}
+                  allow="autoplay"
+                />
+              </div>
             ) : (
               <p style={{ marginTop: '6px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
                 Pratinjau belum tersedia untuk <strong>{doc.title}</strong> ({doc.size}). Tambahkan link Google Drive atau URL PDF di Admin Dashboard.

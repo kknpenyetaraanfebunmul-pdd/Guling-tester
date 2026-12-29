@@ -19,7 +19,7 @@ export function persist(key: string, value: unknown): void {
   queue = queue.then(async () => {
     try {
       const res = await fetch('/api/content', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY)}` }, body: JSON.stringify({ key, value }) });
-      if (res.ok || import.meta.env.DEV) return;
+      if (res.ok || res.status === 404 || res.status === 405 || import.meta.env.DEV) return;
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       window.alert(`Gagal menyimpan ke server: ${data.error || res.status}`);
     } catch {
